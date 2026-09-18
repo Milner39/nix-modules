@@ -48,6 +48,27 @@ let
   disable = kept: stripTo kept false;
 
 
+
+
+  /*
+    Priority for the values that have to beat an ordinary assignment (100).
+
+    `programs/wayland/wayland-session.nix` sets
+    `services.graphical-desktop.enable = true` plainly, and every Wayland
+    compositor module pulls that file in (Sway, Hyprland and Niri all do), so
+    `profilePriority` cannot touch it.
+
+    Unlike `profilePriority`, a host cannot override this by setting the
+    underlying option directly. The matching `keep.*` option is the only 
+    override.
+  */
+  forcePriority = 50;
+
+  stripToForced = kept: value: lib.mkIf (!kept) (lib.mkOverride forcePriority value);
+  disableForced = kept: stripToForced kept false;
+
+
+
   # Locale to keep when the rest are stripped
   onlyLocale = "${configRoot.i18n.defaultLocale}/${configRoot.i18n.defaultCharset}";
 in
@@ -233,16 +254,34 @@ in
 
     # === Desktop ===
 
+    "keep"."graphicalDesktop" = lib.mkOption {
+      description = ''
+        Keep `services.graphical-desktop`.
+
+        This brings in a lot of packages/services that just simply don't make 
+        sense to be enabled in EVERY graphical desktop environment.
+
+        Causes more work in other modules but I think it's work it to allow 
+        for explicit configuration for things like audio and bluetooth.
+      '';
+      default = false;
+      type = lib.types.bool;
+    };
+
     "keep"."desktopIntegration" = lib.mkOption {
       description = ''
         Keep the freedesktop integration directories:
         `xdg.autostart`,
         `xdg.icons`,
+        `xdg.menus`,
         `xdg.mime`,
         `xdg.sounds`.
 
         Needed for a desktop to launch applications by MIME type and show
         their icons.
+
+        All five default to `true` on their own, so this only takes effect
+        when `keep.graphicalDesktop` is off.
       '';
       default = false;
       type = lib.types.bool;
@@ -387,8 +426,41 @@ in
 
     # === Desktop ===
 
+    services.graphical-desktop.enable = disableForced keep.graphicalDesktop;
+
+    /*
+      `graphical-desktop` is the only thing that sets `systemd.defaultUnit`
+      for most display managers. `greetd` and `plasma-login-manager` set it
+      themselves, but SDDM does not: its units are `WantedBy=graphical.target`,
+      so without this a host running SDDM boots to `multi-user.target` and
+      never starts its display manager.
+
+      Condition copied from `graphical-desktop.nix` so the behaviour matches.
+    */
+    systemd.defaultUnit = lib.mkIf
+      (!keep.graphicalDesktop && (
+        configRoot.services.xserver.autorun ||
+        configRoot.services.displayManager.enable
+      ))
+      (lib.mkDefault "graphical.target");
+
+    /*
+      A Wayland compositor needs a GL stack to start at all. Hosts with a
+      video module (`hardware.video.intel`, `hardware.video.nvidia`) set this
+      themselves at ordinary priority and win; this covers the boards that
+      have neither, like a Pi running Sway.
+    */
+    hardware.graphics.enable = lib.mkIf
+      (!keep.graphicalDesktop && (
+        configRoot.services.xserver.enable ||
+        configRoot.services.displayManager.enable
+      ))
+      (lib.mkDefault true);
+
+
     xdg.autostart.enable = disable keep.desktopIntegration;
     xdg.icons.enable = disable keep.desktopIntegration;
+    xdg.menus.enable = disable keep.desktopIntegration;
     xdg.mime.enable = disable keep.desktopIntegration;
     xdg.sounds.enable = disable keep.desktopIntegration;
 
