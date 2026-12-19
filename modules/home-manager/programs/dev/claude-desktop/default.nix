@@ -26,7 +26,9 @@ in
 
   # === Config ===
   config = lib.mkIf cfg.enable {
-    # Cowork needs system-level setup
+    # Requires
+    # `programs.nix-ld = true;`
+    # Cowork needs additional system-level setup
     home.packages = [
       pkgs-local.claude-desktop
     ];
