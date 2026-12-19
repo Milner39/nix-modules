@@ -21,6 +21,18 @@ in
       default = false;
       type = lib.types.bool;
     };
+
+    "user"."name" = lib.mkOption {
+      description = "Name to attach to commits.";
+      default = "anon";
+      type = lib.types.str;
+    };
+
+    "user"."email" = lib.mkOption {
+      description = "Email to attach to commits.";
+      default = "<>";
+      type = lib.types.str;
+    }
   };
   # === Options ===
 
@@ -33,8 +45,8 @@ in
 
       settings = {
         user = {
-          name = "Milner39";
-          email = "91906877+Milner39@users.noreply.github.com";
+          name = cfg.user.name;
+          email = cfg.user.email;
         };
 
         init.defaultBranch = "main";
