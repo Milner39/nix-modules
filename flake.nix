@@ -6,6 +6,11 @@
     nixpkgs.url           =  "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url  =  "github:nixos/nixpkgs/nixos-unstable";
 
+
+
+    # Package flakes
+    claude-desktop.url = "path:./packages/claude-desktop";
+
   };
 
   outputs = { flake-parts, ... } @ inputs: flake-parts.lib.mkFlake {
@@ -22,6 +27,10 @@
 
       mkModuleTree = import ./mkModuleTree.nix;
 
+      mkLocalPkgs = system: {
+        claude-desktop  =  inputs.claude-desktop.packages.${system}.default;
+      };
+
 
 
       mkModuleTree_ = modulesDir: {
@@ -35,8 +44,10 @@
 
       }: { config, lib, pkgs, ... } @ moduleArgs: let
 
+        hostSystem = orElse system pkgs.stdenv.hostPlatform.system;
+
         mkPkgs = nixpkgs: import nixpkgs {
-          system              =  orElse system      pkgs.stdenv.hostPlatform.system;
+          system              =  hostSystem;
           overlays            =  orElse overlays    pkgs.overlays;
           config.allowUnfree  =  orElse allowUnfree pkgs.config.allowUnfree;
         };
@@ -49,6 +60,7 @@
         specialArgs = moduleArgs // {
           pkgs           =  mkPkgs inputs.nixpkgs;
           pkgs-unstable  =  mkPkgs inputs.nixpkgs-unstable;
+          pkgs-local     =  mkLocalPkgs hostSystem;
         } // extraSpecialArgs;
       };
 

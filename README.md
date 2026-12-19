@@ -133,6 +133,19 @@ modules/nixos/gui/window-manager/niri/default.nix
 - Files other than `default.nix` are not picked up automatically. They are
   plain functions, imported by hand from a module's own `imports`.
 
+### Local packages
+
+Each directory under `packages` is a small flake providing one package, usually
+by pinning a third-party flake. Each one is an input of this flake, and is 
+listed by hand in `mkLocalPkgs` in `flake.nix` so modules can reach 
+it as `pkgs-local.<name>`.
+
+These packages are built against whatever nixpkgs their own flake pins, so the
+`overlays` and `allowUnfree` options above do not apply to them.
+
+To update one, change the commit hash in its `flake.nix`, then run
+`nix flake lock` in the root of this repository.
+
 ## Writing a module
 
 A `default.nix` is a function returning any of `options`, `config` and
@@ -179,6 +192,7 @@ Arguments available to every module:
 | `configRoot` | The root `config` of the whole configuration. |
 | `lib` | The consuming configuration's `lib`, including any extensions it has made. |
 | `pkgs`, `pkgs-unstable` | Package sets built from this flake's nixpkgs inputs. |
+| `pkgs-local` | Packages from the flakes under `packages` |
 
 Anything the consumer supplies through `specialArgs` or `extraSpecialArgs` is
 also available. Read configuration from `moduleConfig` rather than
@@ -201,6 +215,9 @@ For driving the tree builder directly, rather than through the wrappers above:
 | `lib.mkModuleTree` | The underlying tree builder. |
 | `lib.nixosModulesDir` | Path to the NixOS module directory. |
 | `lib.homeModulesDir` | Path to the Home Manager module directory. |
+
+When driving it directly, supply `pkgs`, `pkgs-unstable` and `pkgs-local` in
+its `specialArgs` yourself, as every module is evaluated whether enabled or not.
 
 ## Releases
 

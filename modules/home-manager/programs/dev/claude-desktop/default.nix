@@ -4,6 +4,7 @@
   lib,
   pkgs,
   pkgs-unstable,
+  pkgs-local,
   ...
 } @ args:
 
@@ -25,8 +26,9 @@ in
 
   # === Config ===
   config = lib.mkIf cfg.enable {
+    # Cowork needs system-level setup
     home.packages = [
-
+      pkgs-local.claude-desktop
     ];
   };
   # === Config ===

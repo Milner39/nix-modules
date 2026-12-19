@@ -32,7 +32,7 @@ in
       description = "Email to attach to commits.";
       default = "<>";
       type = lib.types.str;
-    }
+    };
   };
   # === Options ===
 
