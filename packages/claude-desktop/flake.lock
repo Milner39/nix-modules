@@ -1,0 +1,46 @@
+{
+  "nodes": {
+    "claude-desktop-nix": {
+      "inputs": {
+        "nixpkgs": "nixpkgs"
+      },
+      "locked": {
+        "lastModified": 1797679029,
+        "narHash": "sha256-Tj/HvwUb+DUJURXODCDWX16vZcNr645h9ZC+4L0526Y=",
+        "owner": "nmcbride",
+        "repo": "claude-desktop-nix",
+        "rev": "60e7f9d7f3c29ec5e8f674366cc7e6bb15007794",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nmcbride",
+        "repo": "claude-desktop-nix",
+        "rev": "60e7f9d7f3c29ec5e8f674366cc7e6bb15007794",
+        "type": "github"
+      }
+    },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1782723713,
+        "narHash": "sha256-oPXCU/SSUokcGaJREHibG1CBX3+s/W7orDWQOZDsEeQ=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "b5aa0fbd538984f6e3d201be0005b4463d8b09f8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "claude-desktop-nix": "claude-desktop-nix"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}
