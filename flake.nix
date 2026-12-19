@@ -10,6 +10,10 @@
 
     # Package flakes
     claude-desktop.url = "path:./packages/claude-desktop";
+    cisco-packet-tracer = {
+      url = "path:./packages/cisco-packet-tracer";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
   };
 
@@ -28,7 +32,8 @@
       mkModuleTree = import ./mkModuleTree.nix;
 
       mkLocalPkgs = system: {
-        claude-desktop  =  inputs.claude-desktop.packages.${system}.default;
+        claude-desktop       =  inputs.claude-desktop.packages.${system}.default;
+        cisco-packet-tracer  =  inputs.cisco-packet-tracer.packages.${system}.default;
       };
 
 

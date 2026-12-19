@@ -1,5 +1,21 @@
 {
   "nodes": {
+    "cisco-packet-tracer": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "path": "./packages/cisco-packet-tracer",
+        "type": "path"
+      },
+      "original": {
+        "path": "./packages/cisco-packet-tracer",
+        "type": "path"
+      },
+      "parent": []
+    },
     "claude-desktop": {
       "inputs": {
         "claude-desktop-nix": "claude-desktop-nix"
@@ -116,6 +132,7 @@
     },
     "root": {
       "inputs": {
+        "cisco-packet-tracer": "cisco-packet-tracer",
         "claude-desktop": "claude-desktop",
         "flake-parts": "flake-parts",
         "nixpkgs": "nixpkgs_2",
