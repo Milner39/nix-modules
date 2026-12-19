@@ -77,7 +77,7 @@ in
   options = {
     "enable" = lib.mkOption {
       description = ''
-        Whether to enable the minimal profile.
+        Whether to enable the `minimal` profile.
 
         Strips a NixOS system down to the smallest closure that is still a
         functioning, rebuildable system. Everything it removes can be kept
